@@ -1,0 +1,665 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>-ed Pronunciation Trainer</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <style>
+    :root {
+      --t-colour: #ffb347;
+      --d-colour: #7fd1b9;
+      --id-colour: #9aa9ff;
+      --bg: #0f172a;
+      --card: #111827;
+      --accent: #38bdf8;
+      --text-main: #e5e7eb;
+      --text-muted: #9ca3af;
+      --error: #f97373;
+      --success: #4ade80;
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at top, #1d283a 0, var(--bg) 55%, #020617 100%);
+      color: var(--text-main);
+      padding: 1.5rem;
+    }
+
+    .app {
+      max-width: 900px;
+      width: 100%;
+      background: linear-gradient(135deg, #020617, #020617, #1e293b);
+      border-radius: 1.75rem;
+      padding: 1.8rem 1.8rem 1.5rem;
+      box-shadow: 0 30px 80px rgba(0, 0, 0, 0.8);
+      border: 1px solid rgba(148, 163, 184, 0.4);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .app::before {
+      content: "";
+      position: absolute;
+      inset: -40%;
+      background: radial-gradient(circle at 10% 0%, rgba(56, 189, 248, 0.18), transparent 55%),
+                  radial-gradient(circle at 90% 120%, rgba(129, 140, 248, 0.2), transparent 55%);
+      opacity: 0.9;
+      pointer-events: none;
+      z-index: -1;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      gap: 1rem;
+      margin-bottom: 1.4rem;
+      align-items: center;
+    }
+
+    .title-block {
+      display: flex;
+      flex-direction: column;
+      gap: 0.2rem;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 1.5rem;
+      letter-spacing: 0.03em;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    h1 span.badge {
+      font-size: 0.7rem;
+      padding: 0.15rem 0.55rem;
+      border-radius: 999px;
+      background: rgba(15, 118, 110, 0.4);
+      border: 1px solid rgba(45, 212, 191, 0.7);
+      color: #ccfbf1;
+      text-transform: uppercase;
+    }
+
+    .subtitle {
+      margin: 0;
+      font-size: 0.9rem;
+      color: var(--text-muted);
+    }
+
+    .stats {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      font-size: 0.8rem;
+      justify-content: flex-end;
+    }
+
+    .pill {
+      padding: 0.35rem 0.7rem;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid rgba(148, 163, 184, 0.7);
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      backdrop-filter: blur(6px);
+    }
+
+    .pill span.label {
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      font-size: 0.65rem;
+      color: var(--text-muted);
+    }
+
+    .pill span.value {
+      font-weight: 600;
+    }
+
+    .main {
+      display: grid;
+      grid-template-columns: minmax(0, 3fr) minmax(0, 2.3fr);
+      gap: 1.5rem;
+    }
+
+    @media (max-width: 800px) {
+      .main {
+        grid-template-columns: 1fr;
+      }
+      header {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+      .stats {
+        justify-content: flex-start;
+      }
+    }
+
+    .card {
+      background: radial-gradient(circle at top left, rgba(248, 250, 252, 0.06), transparent 58%),
+                  radial-gradient(circle at bottom right, rgba(15, 23, 42, 0.85), #020617);
+      border-radius: 1.35rem;
+      padding: 1.1rem 1.2rem 1rem;
+      border: 1px solid rgba(148, 163, 184, 0.4);
+      box-shadow: 0 18px 40px rgba(15, 23, 42, 0.9);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .card h2 {
+      margin: 0 0 0.75rem;
+      font-size: 1rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .chip {
+      font-size: 0.65rem;
+      padding: 0.15rem 0.45rem;
+      border-radius: 999px;
+      border: 1px solid rgba(148, 163, 184, 0.7);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+    }
+
+    .word-display {
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+      margin-bottom: 0.8rem;
+    }
+
+    .label-small {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--text-muted);
+    }
+
+    .verb {
+      font-size: 1.8rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      display: inline-flex;
+      align-items: baseline;
+      gap: 0.2rem;
+    }
+
+    .verb span.base {
+      opacity: 0.5;
+      font-size: 1.1rem;
+      text-transform: none;
+    }
+
+    .verb span.past {
+      text-shadow: 0 0 18px rgba(56, 189, 248, 0.7);
+    }
+
+    .sentence {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      margin-bottom: 0.7rem;
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+      margin-bottom: 0.7rem;
+    }
+
+    button {
+      cursor: pointer;
+      border-radius: 999px;
+      border: none;
+      padding: 0.45rem 0.9rem;
+      font-size: 0.85rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      transition: transform 0.12s ease, box-shadow 0.12s ease, background 0.12s ease, filter 0.12s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      white-space: nowrap;
+    }
+
+    button:active {
+      transform: translateY(1px) scale(0.98);
+      box-shadow: none !important;
+    }
+
+    .btn-audio {
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.8);
+      color: #e0f2fe;
+      box-shadow: 0 0 22px rgba(56, 189, 248, 0.4);
+    }
+
+    .btn-audio span.icon {
+      font-size: 1.1rem;
+    }
+
+    .btn-next {
+      background: rgba(22, 163, 74, 0.18);
+      border: 1px solid rgba(74, 222, 128, 0.85);
+      color: #bbf7d0;
+      box-shadow: 0 0 22px rgba(34, 197, 94, 0.45);
+    }
+
+    .btn-next span.icon {
+      font-size: 1rem;
+    }
+
+    .btn-small {
+      font-size: 0.75rem;
+      padding-inline: 0.7rem;
+    }
+
+    .choice-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 0.6rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .choice-btn {
+      border-radius: 1rem;
+      padding: 1rem 0.5rem;
+      min-height: 80px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      border: 1px solid rgba(148, 163, 184, 0.6);
+      background: rgba(15, 23, 42, 0.9);
+      color: var(--text-main);
+      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.9);
+      text-align: center;
+    }
+
+    .choice-btn .phonetic {
+      font-size: 1.05rem;
+      margin-bottom: 0.15rem;
+    }
+
+    .choice-btn .explanation {
+      font-size: 0.55rem;
+      color: var(--text-muted);
+      line-height: 1.1;
+      display: block;
+      white-space: normal;
+      max-width: 90%;
+    } {
+      font-size: 0.7rem;
+      color: var(--text-muted);
+    }
+
+    .choice-btn.correct {
+      outline: 2px solid rgba(74, 222, 128, 0.9);
+      box-shadow: 0 0 24px rgba(74, 222, 128, 0.6);
+    }
+
+    .choice-btn.wrong {
+      outline: 2px solid rgba(248, 113, 113, 0.9);
+      box-shadow: 0 0 22px rgba(248, 113, 113, 0.6);
+      filter: grayscale(0.15) brightness(0.9);
+    }
+
+    .choice-btn.t {
+      background: radial-gradient(circle at top left, rgba(248, 250, 252, 0.08), transparent 60%),
+                  linear-gradient(145deg, rgba(15, 23, 42, 0.98), #020617);
+      border-color: rgba(248, 180, 82, 0.95);
+    }
+
+    .choice-btn.d {
+      background: radial-gradient(circle at top left, rgba(248, 250, 252, 0.08), transparent 60%),
+                  linear-gradient(145deg, rgba(15, 23, 42, 0.98), #020617);
+      border-color: rgba(52, 211, 153, 0.95);
+    }
+
+    .choice-btn.id {
+      background: radial-gradient(circle at top left, rgba(248, 250, 252, 0.08), transparent 60%),
+                  linear-gradient(145deg, rgba(15, 23, 42, 0.98), #020617);
+      border-color: rgba(129, 140, 248, 0.95);
+    }
+
+    .feedback {
+      min-height: 1.1rem;
+      font-size: 0.85rem;
+      margin-bottom: 0.4rem;
+    }
+
+    .feedback span {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+
+    .feedback .ok {
+      color: var(--success);
+    }
+
+    .feedback .bad {
+      color: var(--error);
+    }
+
+    .feedback .hint {
+      color: var(--text-muted);
+    }
+
+    .progress-track {
+      height: 0.4rem;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid rgba(148, 163, 184, 0.7);
+      overflow: hidden;
+      position: relative;
+    }
+
+    .progress-fill {
+      position: absolute;
+      inset: 0;
+      width: 0;
+      background: linear-gradient(90deg, #22c55e, #38bdf8, #a855f7);
+      transition: width 0.25s ease-out;
+    }
+
+    /* RIGHT PANEL */
+    .rules-list {
+      list-style: none;
+      padding-left: 0;
+      margin: 0.5rem 0 0.4rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+      font-size: 0.82rem;
+    }
+
+    .rules-list li {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.45rem;
+    }
+
+    .dot {
+      width: 0.55rem;
+      height: 0.55rem;
+      border-radius: 999px;
+      margin-top: 0.2rem;
+    }
+
+    .dot.t { background: var(--t-colour); }
+    .dot.d { background: var(--d-colour); }
+    .dot.id { background: var(--id-colour); }
+
+    .tiny-title {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--text-muted);
+      margin-bottom: 0.3rem;
+    }
+
+    .mini-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 0.2rem;
+      font-size: 0.75rem;
+      margin-top: 0.25rem;
+    }
+
+    .mini-card {
+      padding: 0.3rem 0.35rem;
+      border-radius: 0.6rem;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid rgba(148, 163, 184, 0.5);
+      text-align: center;
+    }
+
+    .mini-card span.heading {
+      display: block;
+      font-weight: 600;
+      margin-bottom: 0.05rem;
+    }
+
+    .mini-card span.body {
+      color: var(--text-muted);
+    }
+
+    .bottom-note {
+      margin-top: 0.6rem;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .vibration-tip {
+      margin-top: 0.3rem;
+      padding: 0.35rem 0.5rem;
+      border-radius: 0.75rem;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px dashed rgba(148, 163, 184, 0.6);
+      font-size: 0.78rem;
+      display: flex;
+      gap: 0.5rem;
+    }
+
+    .vibration-tip span.icon {
+      font-size: 1rem;
+      opacity: 0.85;
+      margin-top: 0.08rem;
+    }
+  .phonetic-display { font-size: 1rem; color: var(--text-main); margin: 0 0.3rem; display: inline-flex; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div class="title-block">
+        <h1>
+          -ed Pronunciation Trainer
+          <span class="badge">Regular verbs</span>
+        </h1>
+        <p class="subtitle">Listen, choose /t/, /d/ or /ɪd/, and master past simple regular endings.</p>
+      </div>
+      <div class="stats">
+        <div class="pill">
+          <span class="label">Score</span>
+          <span class="value" id="score">0 / 0</span>
+        </div>
+        <div class="pill">
+          <span class="label">Streak</span>
+          <span class="value" id="streak">0 🔥</span>
+        </div>
+        <div class="pill">
+          <span class="label">Accuracy</span>
+          <span class="value" id="accuracy">0%</span>
+        </div>
+      </div>
+    </header>
+
+    <main class="main">
+      <!-- LEFT: GAME AREA -->
+      <section class="card">
+        <h2>
+          Current word
+          <span class="chip" id="levelChip">Practice mode</span>
+        </h2>
+
+        <div class="word-display">
+          <span class="label-small">Past simple</span>
+          <div class="verb">
+            <span class="past" id="pastVerb">LOADED</span>
+            
+            <span class="base" id="baseVerb">(to load)</span>
+          </div>
+        </div>
+
+        <p class="sentence" id="exampleSentence">Yesterday I loaded the car with our bags.</p>
+
+        <div class="controls">
+          <button class="btn-audio" id="playWordBtn" type="button">
+            <span class="icon">🔊</span> Hear the word
+          </button>
+          <button class="btn-audio btn-small" id="playSentenceBtn" type="button">
+            <span class="icon">🗣️</span> Hear in a sentence
+          </button>
+          <button class="btn-next" id="nextBtn" type="button">
+            <span class="icon">➡️</span> Next word
+          </button>
+        </div>
+
+        <div class="choice-grid">
+          <button class="choice-btn t" data-ending="t" type="button">
+            <span class="phonetic">/t/</span>
+            <span class="explanation">after voiceless sounds (p, k, f, s, sh, ch)</span>
+          </button>
+          <button class="choice-btn d" data-ending="d" type="button">
+            <span class="phonetic">/d/</span>
+            <span class="explanation">after vowels and voiced sounds (b, g, v, z, m...)</span>
+          </button>
+          <button class="choice-btn id" data-ending="id" type="button">
+            <span class="phonetic">/ɪd/</span>
+            <span class="explanation">after /t/ or /d/</span>
+          </button>
+        </div>
+
+        <div class="feedback" id="feedback"></div>
+        <div class="progress-track">
+          <div class="progress-fill" id="progressFill"></div>
+        </div>
+      </section>
+
+      <!-- RIGHT: RULES + MINI REFERENCE -->
+      <section class="card">
+        <h2>
+          How -ed is pronounced
+          <span class="chip">Quick guide</span>
+        </h2>
+
+        <p class="tiny-title">1. Check the final sound of the infinitive (not the spelling)</p>
+        <ul class="rules-list">
+          <li>
+            <span class="dot t"></span>
+            <span><strong>/t/</strong> – if the verb ends in a <strong>voiceless consonant</strong>: <em>p, k, f, s, sh, ch</em><br />
+              <small>Examples: <em>washed</em> /wɒʃt/, <em>watched</em> /wɒtʃt/, <em>liked</em> /laɪkt/</small>
+            </span>
+          </li>
+          <li>
+            <span class="dot d"></span>
+            <span><strong>/d/</strong> – if the verb ends in a <strong>vowel or other voiced sound</strong>: <em>b, g, v, z, m, n, l, r, y</em><br />
+              <small>Examples: <em>played</em> /pleɪd/, <em>cleaned</em> /kliːnd/, <em>returned</em> /rɪˈtɜːnd/</small>
+            </span>
+          </li>
+          <li>
+            <span class="dot id"></span>
+            <span><strong>/ɪd/</strong> – if the verb already ends in <strong>/t/ or /d/</strong><br />
+              <small>Examples: <em>wanted</em> /ˈwɒntɪd/, <em>needed</em> /ˈniːdɪd/</small>
+            </span>
+          </li>
+        </ul>
+
+        <div class="vibration-tip">
+          <span class="icon">🤲</span>
+          <span>
+            Put your hand gently on your throat and say: <strong>/t/ /t/ /t/</strong> – no vibration (voiceless). Then say <strong>/d/ /d/ /d/</strong> – you feel vibration (voiced). 
+            The sound of the verb before <em>-ed</em> decides the ending.
+          </span>
+        </div>
+
+        <div class="bottom-note">
+          <div class="tiny-title">Mini reference</div>
+          <div class="mini-grid">
+            <div class="mini-card">
+              <span class="heading">/t/</span>
+              <span class="body">washed, watched, liked, kissed</span>
+            </div>
+            <div class="mini-card">
+              <span class="heading">/d/</span>
+              <span class="body">played, cleaned, called, lived</span>
+            </div>
+            <div class="mini-card">
+              <span class="heading">/ɪd/</span>
+              <span class="body">wanted, needed, started, decided</span>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+// Fully restore working JS
+const verbs = [
+  { base: 'wash', past: 'washed', ending: 't', sentence: 'Yesterday I washed the car.' },
+  { base: 'watch', past: 'watched', ending: 't', sentence: 'We watched a film last night.' },
+  { base: 'like', past: 'liked', ending: 't', sentence: 'She liked the new restaurant.' },
+  { base: 'kiss', past: 'kissed', ending: 't', sentence: 'They kissed at midnight.' },
+  { base: 'laugh', past: 'laughed', ending: 't', sentence: 'We laughed a lot at the joke.' },
+  { base: 'help', past: 'helped', ending: 't', sentence: 'He helped his brother with homework.' },
+  { base: 'cook', past: 'cooked', ending: 't', sentence: 'I cooked pasta for dinner.' },
+  { base: 'stop', past: 'stopped', ending: 't', sentence: 'The bus stopped in front of my house.' },
+  { base: 'jump', past: 'jumped', ending: 't', sentence: 'He jumped over the fence.' },
+  { base: 'dance', past: 'danced', ending: 't', sentence: 'We danced all night.' },
+  { base: 'walk', past: 'walked', ending: 't', sentence: 'I walked to school yesterday.' },
+  { base: 'play', past: 'played', ending: 'd', sentence: 'They played football in the park.' },
+  { base: 'clean', past: 'cleaned', ending: 'd', sentence: 'I cleaned my room at the weekend.' },
+  { base: 'call', past: 'called', ending: 'd', sentence: 'She called her best friend.' },
+  { base: 'live', past: 'lived', ending: 'd', sentence: 'My grandparents lived in the countryside.' },
+  { base: 'rain', past: 'rained', ending: 'd', sentence: 'It rained all day yesterday.' },
+  { base: 'open', past: 'opened', ending: 'd', sentence: 'He opened the window.' },
+  { base: 'answer', past: 'answered', ending: 'd', sentence: 'She answered all the questions.' },
+  { base: 'return', past: 'returned', ending: 'd', sentence: 'We returned home late.' },
+  { base: 'agree', past: 'agreed', ending: 'd', sentence: 'They agreed on the plan.' },
+  { base: 'cover', past: 'covered', ending: 'd', sentence: 'He covered the table.' },
+  { base: 'want', past: 'wanted', ending: 'id', sentence: 'He wanted a new bike.' },
+  { base: 'need', past: 'needed', ending: 'id', sentence: 'I needed some help.' },
+  { base: 'start', past: 'started', ending: 'id', sentence: 'The lesson started at nine.' },
+  { base: 'decide', past: 'decided', ending: 'id', sentence: 'She decided to study.' },
+  { base: 'invite', past: 'invited', ending: 'id', sentence: 'We invited our friends.' },
+  { base: 'visit', past: 'visited', ending: 'id', sentence: 'They visited their grandparents.' },
+  { base: 'paint', past: 'painted', ending: 'id', sentence: 'We painted the wall blue.' },
+  { base: 'end', past: 'ended', ending: 'id', sentence: 'The match ended late.' }
+];
+let currentVerb = null;
+let total = 0;
+let correct = 0;
+let streak = 0;
+const pastVerbEl = document.getElementById('pastVerb');
+const baseVerbEl = document.getElementById('baseVerb');
+const exampleSentenceEl = document.getElementById('exampleSentence');
+const feedbackEl = document.getElementById('feedback');
+const scoreEl = document.getElementById('score');
+const streakEl = document.getElementById('streak');
+const accuracyEl = document.getElementById('accuracy');
+const progressFillEl = document.getElementById('progressFill');
+const choiceButtons = Array.from(document.querySelectorAll('.choice-btn'));
+const playWordBtn = document.getElementById('playWordBtn');
+const playSentenceBtn = document.getElementById('playSentenceBtn');
+const nextBtn = document.getElementById('nextBtn');
+function speak(text, rate=1){const u=new SpeechSynthesisUtterance(text);u.lang='en-GB';u.rate=rate;window.speechSynthesis.cancel();window.speechSynthesis.speak(u);}
+function pickRandomVerb(){currentVerb=verbs[Math.floor(Math.random()*verbs.length)];renderVerb();feedbackEl.innerHTML='<span class="hint">Listen and choose.</span>';updateStats();}
+function renderVerb(){pastVerbEl.textContent=currentVerb.past.toUpperCase();baseVerbEl.textContent=`(to ${currentVerb.base})`;exampleSentenceEl.textContent=currentVerb.sentence;}
+function updateStats(){scoreEl.textContent=`${correct} / ${total}`;streakEl.textContent=`${streak} 🔥`;const acc=total?Math.round(correct/total*100):0;accuracyEl.textContent=`${acc}%`;progressFillEl.style.width=acc+'%';}
+choiceButtons.forEach(btn=>btn.addEventListener('click',e=>{if(!currentVerb)return;const chosen=e.currentTarget.getAttribute('data-ending');total++;if(chosen===currentVerb.ending){correct++;streak++;feedbackEl.innerHTML='<span class="ok">Correct!</span>';}else{streak=0;feedbackEl.innerHTML='<span class="bad">Wrong.</span>';}updateStats();}));
+playWordBtn.addEventListener('click',()=>{speak(currentVerb.past,0.9)});
+playSentenceBtn.addEventListener('click',()=>{speak(currentVerb.sentence,1)});
+nextBtn.addEventListener('click',pickRandomVerb);
+document.addEventListener('keydown',e=>{if(e.code==='Space'){e.preventDefault();nextBtn.click();}});
+pickRandomVerb();
+</script>
+</body>
+</html>
